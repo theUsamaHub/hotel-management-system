@@ -418,8 +418,16 @@ export default function WorkOrders({ hotel, maintenance = false }) {
                     </thead>
                     <tbody>
                       {rows.map((row) => {
+                        // Housekeepers can claim open cleaning tasks that nobody was assigned.
+                        const claimable =
+                          !maintenance &&
+                          user.role === 'housekeeping' &&
+                          row.open &&
+                          !row.assignedTo;
                         const canPerform =
-                          manager || (user.role === workerRole && row.assignedTo?._id === user._id);
+                          manager ||
+                          claimable ||
+                          (user.role === workerRole && row.assignedTo?._id === user._id);
                         return (
                           <tr key={row._id}>
                             <td>
@@ -469,7 +477,7 @@ export default function WorkOrders({ hotel, maintenance = false }) {
                                       className="button small"
                                       onClick={() => setAction({ row, name: 'start', notes: '' })}
                                     >
-                                      Start work
+                                      {claimable ? 'Claim & start' : 'Start work'}
                                     </button>
                                   )}
                                 {canPerform && row.status === 'in_progress' && (

@@ -38,11 +38,13 @@ async function taskFor(req, Model, id, session) {
   const task = await Model.findById(id).session(session || null);
   if (!task) throw new ApiError(404, 'Work record not found');
   await hotelAccess(req, task.hotel, session, false, !!session);
-  if (!desk(req) && String(task.assignedTo) !== String(req.user._id) && String(task.reportedBy) !== String(req.user._id)) throw new ApiError(404, 'Work record not found');
+  if (!desk(req) && String(task.assignedTo) !== String(req.user._id) && String(task.reportedBy) !== String(req.user._id) && !claimable(req, task)) throw new ApiError(404, 'Work record not found');
   return task;
 }
+// Housekeepers may pick up open cleaning tasks nobody was assigned, such as departure cleaning.
+const claimable = (req, task) => req.user.role === 'housekeeping' && task instanceof HousekeepingTask && task.open && !task.assignedTo;
 function mayPerform(req, task, role) {
-  if (!manage(req) && !(req.user.role === role && String(task.assignedTo) === String(req.user._id))) throw new ApiError(403, 'Only the assigned worker or a manager can perform this action');
+  if (!manage(req) && !(req.user.role === role && (String(task.assignedTo) === String(req.user._id) || claimable(req, task)))) throw new ApiError(403, 'Only the assigned worker or a manager can perform this action');
 }
 export async function assignees(req, res) {
   await hotelAccess(req, req.query.hotel);
@@ -157,7 +159,8 @@ export async function housekeepingQueue(req, res) {
 }
 export async function listHousekeeping(req, res) {
   await hotelAccess(req, req.query.hotel, null, false);
-  const filter = { hotel: req.query.hotel, ...(req.query.status ? { status: req.query.status } : {}), ...(!desk(req) ? { assignedTo: req.user._id } : {}) };
+  const filter = { hotel: req.query.hotel, ...(req.query.status ? { status: req.query.status } : {}) };
+  if (!desk(req)) filter.$or = [{ assignedTo: req.user._id }, ...(req.user.role === 'housekeeping' ? [{ assignedTo: null, open: true }] : [])];
   if (req.query.search) filter.notes = { $regex: escapeRegex(req.query.search), $options: 'i' };
   await paged(HousekeepingTask, filter, req, res, 'tasks', populatedTask);
 }
@@ -196,6 +199,7 @@ export async function actHousekeeping(req, res) {
     if (req.body.action === 'start') {
       if (task.status !== 'pending' || task.scheduledFor > new Date()) throw new ApiError(409, 'Only pending tasks due now can be started');
       task.status = 'in_progress'; task.startedAt = new Date();
+      if (claimable(req, task)) task.assignedTo = req.user._id;
       await roomState(req, room, 'cleaning', req.body.notes, session);
     } else {
       if (task.status !== 'in_progress') throw new ApiError(409, 'Start cleaning before completing the task');
