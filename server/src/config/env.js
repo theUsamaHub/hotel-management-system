@@ -24,6 +24,11 @@ const schema = z.object({
   MAIL_MODE: z.enum(['file', 'smtp', 'resend']).optional(),
   MAIL_ENCRYPTION_KEY: z.string().min(32).optional(),
   RESEND_API_KEY: z.string().default(''),
+  GEMINI_API_KEY: z.string().default(''),
+  GEMINI_MODEL: z.string().trim().min(1).max(100).default('gemini-3.8-flash'),
+  // Tried in order when the main model is overloaded, rate-limited or retired.
+  GEMINI_FALLBACK_MODELS: z.string().default('gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-flash-lite-latest')
+    .transform((value) => value.split(',').map((model) => model.trim()).filter(Boolean).slice(0, 5)),
   MAIL_FROM: z.string().email().default('noreply@example.com'),
   SMTP_HOST: z.string().default(''),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Luxury Star Hotel">
+  <defs>
+    <linearGradient id="ls-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4b6a78"/>
+      <stop offset="55%" stop-color="#223847"/>
+      <stop offset="100%" stop-color="#0f161a"/>
+    </linearGradient>
+    <linearGradient id="ls-ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#c9d6d8"/>
+    </linearGradient>
+  </defs>
+  <!-- emblem -->
+  <circle cx="32" cy="32" r="31" fill="url(#ls-bg)"/>
+  <circle cx="32" cy="32" r="31" fill="none" stroke="#c9d6d8" stroke-opacity=".55" stroke-width="1"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#c9d6d8" stroke-opacity=".22" stroke-width=".6"/>
+  <!-- doorway arch, like a grand hotel entrance -->
+  <path d="M21 47V32a11 11 0 0 1 22 0v15" fill="none" stroke="url(#ls-ink)" stroke-width="1.9" stroke-linecap="round"/>
+  <path d="M26 47V33.5a6 6 0 0 1 12 0V47" fill="none" stroke="#c9d6d8" stroke-opacity=".7" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M16 47.5h32" stroke="#e6ecec" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- the star -->
+  <path d="M32 11.5l1.9 5.6 5.6 1.9-5.6 1.9L32 26.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="url(#ls-ink)"/>
+  <circle cx="43.5" cy="15.5" r="1" fill="#eef1f1" opacity=".8"/>
+  <circle cx="20.5" cy="17" r=".7" fill="#eef1f1" opacity=".6"/>
+  <!-- three steps -->
+  <path d="M27 51.5h10M29.5 54.5h5" stroke="#c9d6d8" stroke-opacity=".6" stroke-width="1" stroke-linecap="round"/>
+</svg>

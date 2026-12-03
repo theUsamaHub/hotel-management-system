@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Website concierge chat (WebsiteChatbot.jsx). Uses the .vh theme tokens,
+   so it follows light/dark mode with the rest of the site.
+   ========================================================================== */
+.website-chat.lsc {
+  --c-panel: var(--vh-surface, #1e2124);
+  --c-panel-2: var(--vh-surface-2, #25292d);
+  --c-ink: var(--vh-ink, #eef1f1);
+  --c-ink-2: var(--vh-ink-2, #c3cccd);
+  --c-muted: var(--vh-ink-3, #8b979a);
+  --c-line: var(--vh-line, rgba(238, 241, 241, .12));
+  --c-accent: var(--vh-frost, #a1b3b6);
+  position: fixed; z-index: 1000; right: 20px; bottom: 20px; left: auto;
+  display: grid; justify-items: end; gap: 14px; max-width: calc(100vw - 32px);
+  font-family: var(--vh-sans, 'Manrope', system-ui, sans-serif);
+}
+
+/* ------------------------------------------------------------------ launcher */
+.lsc-launch {
+  position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(238, 241, 241, .2); color: #eef1f1; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  background: linear-gradient(135deg, #4b6a78, #223847 55%, #0f161a); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .7);
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s;
+}
+.lsc-launch:hover { transform: translateY(-3px); box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .8); }
+.lsc-launch:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+.lsc-launch-icon { position: relative; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: rgba(238, 241, 241, .12); }
+.website-chat.lsc:not(.is-open) .lsc-launch-icon::after {
+  content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid rgba(201, 214, 216, .6);
+  animation: lsc-ring 2.6s ease-out infinite;
+}
+@keyframes lsc-ring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+
+/* ------------------------------------------------------------------ panel */
+.lsc-panel {
+  width: min(400px, calc(100vw - 32px)); height: min(620px, calc(100svh - 120px)); display: grid; grid-template-rows: auto 1fr auto auto;
+  border-radius: 24px; overflow: hidden; color: var(--c-ink); background: var(--c-panel); border: 1px solid var(--c-line);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .75); transform-origin: bottom right; animation: lsc-open .45s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes lsc-open { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+
+.lsc-head {
+  display: flex; align-items: center; gap: 12px; padding: 16px 14px 16px 18px; color: #eef1f1;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(110, 141, 152, .45), transparent 60%),
+    linear-gradient(140deg, #355362, #223847 55%, #0f161a);
+}
+.lsc-avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; padding: 2px; background: rgba(238, 241, 241, .15); }
+.lsc-avatar img { width: 100%; height: 100%; display: block; }
+.lsc-title { display: grid; gap: 2px; margin-right: auto; min-width: 0; }
+.lsc-title strong { font-family: var(--vh-serif, Georgia, serif); font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.15; color: #eef1f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lsc-title span { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #c9d6d8; }
+.lsc-title i { width: 7px; height: 7px; border-radius: 50%; background: #8fd1a8; box-shadow: 0 0 0 3px rgba(143, 209, 168, .2); }
+.lsc-icon { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border: 0; border-radius: 50%; background: rgba(238, 241, 241, .1); color: #eef1f1; cursor: pointer; transition: background .2s; }
+.lsc-icon:hover { background: rgba(238, 241, 241, .22); }
+
+/* ------------------------------------------------------------------ messages */
+.lsc-messages { overflow-y: auto; padding: 18px 16px 8px; display: grid; align-content: start; gap: 12px; scroll-behavior: smooth; overscroll-behavior: contain; }
+.lsc-msg { display: grid; gap: 4px; max-width: 86%; animation: lsc-msg .35s cubic-bezier(.2, .7, .2, 1) both; }
+.lsc-msg.model { justify-self: start; }
+.lsc-msg.user { justify-self: end; justify-items: end; }
+@keyframes lsc-msg { from { opacity: 0; transform: translateY(8px); } }
+.lsc-bubble { padding: 11px 14px; border-radius: 18px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.lsc-msg.model .lsc-bubble { background: var(--c-panel-2); color: var(--c-ink); border-bottom-left-radius: 6px; }
+.lsc-msg.user .lsc-bubble { background: linear-gradient(135deg, #4b6a78, #223847); color: #eef1f1; border-bottom-right-radius: 6px; }
+.lsc-msg.is-error .lsc-bubble { border: 1px solid rgba(213, 139, 126, .45); }
+.lsc-bubble p { margin: 0; }
+.lsc-bubble p + p, .lsc-bubble p + ul, .lsc-bubble ul + p { margin-top: 8px; }
+.lsc-bubble ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.lsc-bubble strong { color: inherit; font-weight: 700; }
+.lsc-bubble a { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
+.lsc-msg time { font-size: 10.5px; color: var(--c-muted); padding: 0 6px; }
+
+.lsc-suggest { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 6px; }
+.lsc-suggest button {
+  padding: 8px 12px; border-radius: 999px; border: 1px solid var(--c-line); background: transparent; color: var(--c-ink-2);
+  font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; transition: border-color .2s, color .2s, background .2s, transform .2s;
+  animation: lsc-msg .4s cubic-bezier(.2, .7, .2, 1) both;
+}
+.lsc-suggest button:nth-child(2) { animation-delay: .06s; }
+.lsc-suggest button:nth-child(3) { animation-delay: .12s; }
+.lsc-suggest button:nth-child(4) { animation-delay: .18s; }
+.lsc-suggest button:hover { border-color: var(--c-accent); color: var(--c-ink); background: var(--c-panel-2); transform: translateY(-1px); }
+
+.lsc-typing { display: inline-flex; gap: 5px; align-items: center; padding: 14px 16px; }
+.lsc-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--c-muted); animation: lsc-dot 1.2s ease-in-out infinite; }
+.lsc-typing span:nth-child(2) { animation-delay: .15s; }
+.lsc-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes lsc-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+/* ------------------------------------------------------------------ composer */
+.lsc-form { display: flex; align-items: flex-end; gap: 8px; margin: 8px 12px 0; padding: 6px 6px 6px 14px; border-radius: 18px; border: 1px solid var(--c-line); background: var(--c-panel-2); transition: border-color .2s; }
+.lsc-form:focus-within { border-color: var(--c-accent); }
+.website-chat.lsc .lsc-form textarea {
+  flex: 1; min-height: 0; max-height: 120px; padding: 9px 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; resize: none;
+  color: var(--c-ink); font: inherit; font-size: 14px; line-height: 1.4; outline: none;
+}
+.lsc-form textarea::placeholder { color: var(--c-muted); }
+.lsc-send { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; cursor: pointer; background: var(--c-ink); color: var(--vh-canvas, #0f161a); transition: transform .2s, opacity .2s; }
+.lsc-send:hover:not(:disabled) { transform: translateY(-1px); }
+.lsc-send:disabled { opacity: .35; cursor: default; }
+.lsc-foot { margin: 0; padding: 8px 16px 12px; text-align: center; font-size: 10.5px; color: var(--c-muted); }
+
+@media (max-width: 600px) {
+  .website-chat.lsc { right: 12px; bottom: 12px; }
+  .lsc-launch-label { display: none; }
+  .lsc-launch { padding: 6px; }
+  .lsc-panel { height: min(600px, calc(100svh - 96px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lsc-panel, .lsc-msg, .lsc-suggest button, .lsc-typing span, .lsc-launch-icon::after { animation: none !important; }
+}

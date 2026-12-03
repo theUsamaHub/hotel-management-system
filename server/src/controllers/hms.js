@@ -3,6 +3,7 @@ import { policyDefaults } from '../models/HotelPolicy.js';
 import { notifyHotel } from '../services/notifications.js';
 import Hotel from '../models/Hotel.js';
 import RoomType from '../models/RoomType.js';
+import Media from '../models/Media.js';
 import Room from '../models/Room.js';
 import RoomStatusLog from '../models/RoomStatusLog.js';
 import GuestProfile from '../models/GuestProfile.js';
@@ -44,6 +45,11 @@ export async function listTypes(req, res) {
   await paged(RoomType, { hotel: req.query.hotel, ...(guestUser(req) ? { isActive: true } : {}), ...search(req.query.search, ['name']) }, req, res, 'roomTypes');
 }
 export async function saveType(req, res) {
+  // Uploaded photos must be existing image files in the media library.
+  const mediaIds = (req.body.images || []).filter((ref) => ref.startsWith('media:')).map((ref) => ref.slice(6));
+  if (mediaIds.length && await Media.countDocuments({ _id: { $in: mediaIds }, kind: 'image' }) !== mediaIds.length) {
+    throw new ApiError(400, 'One of the selected photos is missing or is not an image');
+  }
   let result;
   await transact(async (session) => {
     const existing = req.params.id ? await RoomType.findById(req.params.id).session(session) : null;

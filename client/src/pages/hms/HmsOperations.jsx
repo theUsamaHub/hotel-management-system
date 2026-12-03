@@ -117,12 +117,21 @@ function HotelWorkspace({ hotel, role, initialTab }) {
 }
 export default function HmsOperations({ initialTab }) {
   const { user } = useAuth();
-  const [selected, setSelected] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selected, setSelected] = useState(() => searchParams.get('hotel') || '');
   const hotels = useQuery({
     queryKey: ['hms', 'hotel-options'],
     queryFn: () => all('hotels', 'hotels'),
   });
   const selectedHotel = hotels.data?.find((hotel) => hotel._id === selected) || hotels.data?.[0];
+  function selectHotel(_name, value) {
+    setSelected(value);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set('hotel', value);
+      return next;
+    });
+  }
   return (
     <>
       <div className="page-heading">
@@ -151,7 +160,7 @@ export default function HmsOperations({ initialTab }) {
                   label="Hotel property"
                   name="hotel"
                   value={selectedHotel._id}
-                  change={(_name, value) => setSelected(value)}
+                  change={selectHotel}
                   options={rows.map((hotel) => [
                     hotel._id,
                     `${hotel.name} · ${hotel.city}${hotel.isActive ? '' : ' (inactive — history only)'}`,

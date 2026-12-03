@@ -31,13 +31,13 @@
   --chart-previous: #9c855c;
   --chart-1: #234e62;
   --chart-2: #a08046;
-  --chart-3: #637d79;
-  --chart-4: #aab6ad;
+  --chart-3: #687789;
+  --chart-4: #b7aea0;
   --chart-5: #d9c8a6;
   color: var(--ink);
   background:
     radial-gradient(ellipse at 90% 0%, #e0c69555, transparent 44%),
-    radial-gradient(ellipse at 0 70%, #a9c1bd33, transparent 55%), var(--paper);
+    radial-gradient(ellipse at 0 70%, #c7ad7930, transparent 55%), var(--paper);
 }
 :root.dark #root :is(.workspace-glass, .public-shell.guest-glass) {
   --paper: #091c28;
@@ -55,14 +55,14 @@
   --glass-shadow: 0 12px 32px #0000001f, inset 0 1px 0 #d8bf8b12;
   --gold-ink: #e0c48d;
   --chart-current: #e0c48d;
-  --chart-previous: #8eafb5;
+  --chart-previous: #9aa6af;
   --chart-1: #e0c48d;
-  --chart-2: #92bec2;
+  --chart-2: #c3aa79;
   --chart-3: #b9aa88;
-  --chart-4: #608d97;
-  --chart-5: #426375;
+  --chart-4: #78818d;
+  --chart-5: #546170;
   background:
-    radial-gradient(ellipse at 90% 0%, #57604735, transparent 45%),
+    radial-gradient(ellipse at 90% 0%, #9d7c4230, transparent 45%),
     radial-gradient(ellipse at 0 70%, #28516a44, transparent 55%), var(--paper);
 }
 #root :is(.workspace-glass, .guest-glass) .lsh-brand img {

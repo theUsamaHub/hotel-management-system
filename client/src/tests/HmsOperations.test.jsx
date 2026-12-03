@@ -66,12 +66,12 @@ function setup(role = 'admin', overrides = {}) {
   });
   render(
     <QueryClientProvider client={client}>
-      <AuthContext.Provider value={{ user: { role } }}>
+      <AuthContext.Provider value={{ user: { role, name: 'Guest Example', email: 'guest@example.com' } }}>
         <MemoryRouter><HmsOperations /></MemoryRouter>
       </AuthContext.Provider>
     </QueryClientProvider>,
   );
-  return { reads, user: userEvent.setup() };
+  return { reads, pages, user: userEvent.setup() };
 }
 test('guest searches availability and reserves with their selected profile and dates', async () => {
   const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { reservation: booking } });
@@ -129,7 +129,7 @@ test('rescheduling searches availability excluding the current booking and keeps
   const { user, reads } = setup('user');
   await user.click(await screen.findByRole('button', { name: 'My reservations', exact: true }));
   await user.click(await screen.findByRole('button', { name: 'Modify / assign room' }));
-  await user.click(screen.getByRole('button', { name: 'Search availability' }));
+  await user.click(await screen.findByRole('button', { name: 'Search availability' }));
   await user.click(await screen.findByRole('button', { name: 'Save reservation' }));
   expect(reads).toHaveBeenCalledWith(
     '/hms/availability',
@@ -159,10 +159,32 @@ test('housekeeping sees only rooms and can complete cleaning without inventory e
     }),
   );
 });
-test('guest cannot reserve without a profile and empty availability is explained', async () => {
-  const { user } = setup('user', { guests: [], rooms: [] });
-  expect(await screen.findByText('Create a guest profile to make a reservation.')).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Search availability' }));
+test('guest can create the required hotel profile inline, then reserve an available room', async () => {
+  const { pages, user } = setup('user', { guests: [] });
+  const createdProfile = { ...guest, _id: 'guest2' };
+  const post = vi.spyOn(api, 'post').mockImplementation(async (url, body) => {
+    if (url === '/hms/guests') {
+      pages.guests.push({ ...createdProfile, ...body });
+      return { data: { guest: { ...createdProfile, ...body } } };
+    }
+    return { data: { reservation: booking } };
+  });
+  await screen.findByLabelText('Contact phone');
+  await user.type(screen.getByLabelText('Contact phone'), '+92 300 1234567');
+  await user.click(screen.getByRole('button', { name: 'Save guest profile' }));
+  await user.click(await screen.findByRole('button', { name: 'Search availability' }));
+  await user.click(await screen.findByRole('button', { name: 'Reserve room' }));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/hms/guests', expect.objectContaining({
+    hotel: 'hotel1', name: 'Guest Example', email: 'guest@example.com', phone: '+92 300 1234567',
+  })));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/hms/reservations', expect.objectContaining({
+    hotel: 'hotel1', room: 'room1', guest: 'guest2',
+  })));
+  expect(await screen.findByRole('heading', { name: 'My reservations' })).toBeVisible();
+});
+test('guest with no rooms sees an empty availability message', async () => {
+  const { user } = setup('user', { guests: [guest], rooms: [] });
+  await user.click(await screen.findByRole('button', { name: 'Search availability' }));
   expect(await screen.findByText('No rooms match these dates and guest count.')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Reserve room' })).not.toBeInTheDocument();
 });

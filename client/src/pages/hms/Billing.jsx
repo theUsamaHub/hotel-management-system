@@ -5,70 +5,118 @@ import { api } from '../../api/axios.js';
 import useAuth from '../../hooks/useAuth.js';
 import { all, get, money, Field, QueryContent, History, useSave } from './shared.jsx';
 
+const when = (value) =>
+  value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+
+/** Letterhead invoice. Always rendered on ivory "paper" so print and screen match. */
 function InvoiceSheet({ bill }) {
+  const title =
+    bill.status === 'issued' ? 'Invoice' : bill.status === 'legacy_settlement' ? 'Settlement' : 'Draft bill';
+  const settled = bill.balance <= 0 && bill.status !== 'draft';
   return (
-    <article className="hms-invoice">
-      <h2>
-        {bill.status === 'issued'
-          ? 'Invoice'
-          : bill.status === 'legacy_settlement'
-            ? 'Legacy settlement'
-            : 'Draft bill'}
-      </h2>
-      <h3>{bill.property.name}</h3>
-      <p>
-        {bill.property.address}, {bill.property.city}, {bill.property.country}
-      </p>
-      <p>
-        {bill.property.email} · {bill.property.phone}
-      </p>
-      <p>{bill.number || 'Final invoice number assigned at checkout'}</p>
-      <p>
-        Guest: {bill.guest.name} · {bill.guest.email}
-      </p>
-      <p>Booking: {bill.bookingReference}</p>
-      {bill.issuedAt && <p>Issued: {new Date(bill.issuedAt).toLocaleString()}</p>}
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Description</th>
-              <th>Quantity</th>
-              <th>Unit price</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bill.lines.map((line, i) => (
+    <article className="lsh-invoice" data-status={bill.status}>
+      <div className="lsh-inv-watermark" aria-hidden="true">
+        {settled ? 'Paid' : bill.status === 'draft' ? 'Draft' : ''}
+      </div>
+      <header className="lsh-inv-head">
+        <div className="lsh-inv-brand">
+          <img src="/logo.svg" alt="" />
+          <div>
+            <strong>{bill.property.name}</strong>
+            <span>
+              {bill.property.address}
+              <br />
+              {bill.property.city}, {bill.property.country}
+            </span>
+          </div>
+        </div>
+        <div className="lsh-inv-title">
+          <h2>{title}</h2>
+          <span>{bill.number || 'Number assigned at checkout'}</span>
+        </div>
+      </header>
+
+      <div className="lsh-inv-meta">
+        <div>
+          <span>Billed to</span>
+          <strong>{bill.guest.name}</strong>
+          <em>{bill.guest.email}</em>
+        </div>
+        <div>
+          <span>Booking reference</span>
+          <strong className="lsh-inv-mono">{bill.bookingReference}</strong>
+        </div>
+        <div>
+          <span>{bill.issuedAt ? 'Issued' : 'Prepared'}</span>
+          <strong>{when(bill.issuedAt || Date.now())}</strong>
+        </div>
+        <div>
+          <span>Contact</span>
+          <strong>{bill.property.email}</strong>
+          {bill.property.phone && <em>{bill.property.phone}</em>}
+        </div>
+      </div>
+
+      <table className="lsh-inv-table">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Unit price</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bill.lines.length ? (
+            bill.lines.map((line, i) => (
               <tr key={line._id || i}>
                 <td>{line.description}</td>
                 <td>{line.quantity}</td>
                 <td>{money(line.unitAmount, bill.currency)}</td>
                 <td>{money(line.total, bill.currency)}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={4} className="lsh-inv-empty">
+                No charges recorded yet.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      <div className="lsh-inv-bottom">
+        <div className="lsh-inv-note">
+          <span>Notes</span>
+          <p>
+            {bill.status === 'draft'
+              ? 'Draft bill — charges and any extra nights may still change until checkout.'
+              : 'Payments were recorded by our hotel staff. No online card charge was processed by this website.'}
+          </p>
+          <p className="lsh-inv-thanks">Thank you for staying with us.</p>
+        </div>
+        <dl className="lsh-inv-totals">
+          <dt>Subtotal</dt>
+          <dd>{money(bill.subtotal, bill.currency)}</dd>
+          <dt>Discount{bill.discountReason ? ` · ${bill.discountReason}` : ''}</dt>
+          <dd>− {money(bill.discount, bill.currency)}</dd>
+          <dt>Tax ({bill.taxBps / 100}%)</dt>
+          <dd>{money(bill.tax, bill.currency)}</dd>
+          <dt className="lsh-inv-total">Total</dt>
+          <dd className="lsh-inv-total">{money(bill.total, bill.currency)}</dd>
+          <dt>Payments received</dt>
+          <dd>− {money(bill.paid, bill.currency)}</dd>
+          <dt className="lsh-inv-due">Balance due</dt>
+          <dd className="lsh-inv-due">{money(bill.balance, bill.currency)}</dd>
+        </dl>
       </div>
-      <dl className="hms-totals">
-        <dt>Subtotal</dt>
-        <dd>{money(bill.subtotal, bill.currency)}</dd>
-        <dt>Discount{bill.discountReason ? ` · ${bill.discountReason}` : ''}</dt>
-        <dd>{money(bill.discount, bill.currency)}</dd>
-        <dt>Tax ({bill.taxBps / 100}%)</dt>
-        <dd>{money(bill.tax, bill.currency)}</dd>
-        <dt>Total</dt>
-        <dd>{money(bill.total, bill.currency)}</dd>
-        <dt>Recorded payments</dt>
-        <dd>{money(bill.paid, bill.currency)}</dd>
-        <dt>Outstanding balance</dt>
-        <dd>{money(bill.balance, bill.currency)}</dd>
-      </dl>
-      <p>
-        {bill.status === 'draft'
-          ? 'Draft: charges and overdue nights may change until checkout.'
-          : 'Issued account record. Payments were recorded by hotel staff; no online card charge was processed by this app.'}
-      </p>
+
+      <footer className="lsh-inv-foot">
+        <span>{bill.property.name}</span>
+        <span>{bill.property.email}</span>
+        <span>Currency · {bill.currency}</span>
+      </footer>
     </article>
   );
 }

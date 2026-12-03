@@ -180,8 +180,8 @@ export async function createFeedback(req, res) {
   await transact(async (session) => {
     const stay = await financialStay(req, req.body.stay, session);
     if (stay.status !== 'completed') throw new ApiError(409, 'Feedback is accepted after checkout');
-    [feedback] = await GuestFeedback.create([{ hotel: stay.hotel, stay: stay._id, guest: req.user._id, rating: req.body.rating, comment: req.body.comment }], { session });
-    await audit(req, 'feedback.create', feedback._id, { rating: feedback.rating, hotel: String(stay.hotel) }, session);
+    [feedback] = await GuestFeedback.create([{ hotel: stay.hotel, stay: stay._id, guest: req.user._id, rating: req.body.rating, comment: req.body.comment, publiclyVisible: req.body.publiclyVisible }], { session });
+    await audit(req, 'feedback.create', feedback._id, { rating: feedback.rating, hotel: String(stay.hotel), publiclyVisible: feedback.publiclyVisible }, session);
   });
   res.status(201).json({ success: true, feedback });
 }

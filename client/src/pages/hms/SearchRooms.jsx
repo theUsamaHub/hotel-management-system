@@ -1,18 +1,32 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { api } from '../../api/axios.js';
 import Pagination from '../../components/Pagination.jsx';
 import { all, get, money, dateAfter, useSave, Field, QueryContent } from './shared.jsx';
+import useAuth from '../../hooks/useAuth.js';
 
 export default function SearchRooms({ hotel, editing, done, profiles }) {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const linkedSearch = params.get('checkIn') && params.get('checkOut')
+    ? {
+        checkIn: params.get('checkIn'),
+        checkOut: params.get('checkOut'),
+        occupants: Number(params.get('occupants')) || 1,
+      }
+    : null;
+  const preferredRoom = params.get('room');
   const [form, setForm] = useState({
-    checkIn: editing?.checkIn || dateAfter(1),
-    checkOut: editing?.checkOut || dateAfter(2),
-    occupants: editing?.occupants || 1,
+    checkIn: editing?.checkIn || linkedSearch?.checkIn || dateAfter(1),
+    checkOut: editing?.checkOut || linkedSearch?.checkOut || dateAfter(2),
+    occupants: editing?.occupants || linkedSearch?.occupants || 1,
   });
-  const [criteria, setCriteria] = useState(null);
+  const [criteria, setCriteria] = useState(editing ? null : linkedSearch);
   const [page, setPage] = useState(1);
   const [guest, setGuest] = useState('');
+  const [profilePhone, setProfilePhone] = useState('');
   const [notes, setNotes] = useState(editing?.notes || '');
   const guests = useQuery({
     queryKey: ['hms', 'guest-options', hotel],
@@ -37,6 +51,16 @@ export default function SearchRooms({ hotel, editing, done, profiles }) {
       ? api.put(`/hms/reservations/${editing._id}`, { ...payload, version: editing.version })
       : api.post('/hms/reservations', { ...payload, hotel, guest: guest || guests.data?.[0]?._id });
   }, done);
+  const createGuestProfile = useSave(
+    () => api.post('/hms/guests', {
+      hotel,
+      name: user.name,
+      email: user.email,
+      phone: profilePhone.trim(),
+      preferences: '',
+    }),
+    () => setProfilePhone(''),
+  );
   const change = (name, value) => {
     setForm({ ...form, [name]: value });
     setCriteria(null);
@@ -59,6 +83,9 @@ export default function SearchRooms({ hotel, editing, done, profiles }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (form.checkOut <= form.checkIn) {
+              return toast.error('Departure must be after arrival.');
+            }
             setPage(1);
             setCriteria({ ...form, occupants: Number(form.occupants) });
           }}
@@ -119,6 +146,14 @@ export default function SearchRooms({ hotel, editing, done, profiles }) {
                   change={(_name, value) => setGuest(value)}
                   options={rows.map((row) => [row._id, `${row.name} · ${row.email}`])}
                 />
+              ) : user.role === 'user' ? (
+                <div>
+                  <p>Create your hotel guest profile before booking. Your account name and email are filled in.</p>
+                  <Field label="Contact phone" name="profilePhone" value={profilePhone} change={(_name, value) => setProfilePhone(value)} type="tel" maxLength={30} />
+                  <button className="button" type="button" disabled={!profilePhone.trim() || createGuestProfile.isPending} onClick={() => createGuestProfile.mutate()}>
+                    {createGuestProfile.isPending ? 'Saving profile…' : 'Save guest profile'}
+                  </button>
+                </div>
               ) : (
                 <p>Create a guest profile to make a reservation.</p>
               )
@@ -133,7 +168,7 @@ export default function SearchRooms({ hotel, editing, done, profiles }) {
         Booking notes
         <input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />
       </label>
-      {criteria && (
+          {criteria && (
         <section className="card">
           <QueryContent query={query}>
             {(data) => (
@@ -169,7 +204,10 @@ export default function SearchRooms({ hotel, editing, done, profiles }) {
                           (Date.parse(criteria.checkOut) - Date.parse(criteria.checkIn)) / 86400000;
                         return (
                           <tr key={room._id}>
-                            <td>{room.number}</td>
+                            <td>
+                              {room.number}
+                              {preferredRoom === room._id && <span className="badge">Selected room</span>}
+                            </td>
                             <td>
                               {room.roomType.name} / {room.roomType.capacity}
                             </td>

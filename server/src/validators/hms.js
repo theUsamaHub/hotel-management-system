@@ -9,7 +9,11 @@ export const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => {
 export const list = z.object({ query: paginationQuery.extend({ hotel: id }).strict() });
 export const catalog = z.object({ query: paginationQuery.strict() });
 export const detail = z.object({ params: idParams });
-const typeFields = z.object({ name: text(80), description: z.string().trim().max(1000).default(''), capacity: z.number().int().min(1).max(20), rate: z.number().int().min(0).max(100000000), currency: z.enum(['PKR', 'USD', 'EUR', 'GBP', 'AED']), isActive: z.boolean().default(true) }).strict();
+// Built-in site photo (/images/name.jpg) or an uploaded media-library image (media:<id>).
+export const ROOM_IMAGE_REF = /^(\/images\/[\w-]+\.(?:jpe?g|png|webp|avif)|media:[a-f\d]{24})$/i;
+const roomImages = z.array(z.string().trim().regex(ROOM_IMAGE_REF, 'Choose a hotel gallery photo or an uploaded image')).max(8, 'A room type can have at most 8 photos')
+  .refine((list) => new Set(list).size === list.length, 'Each photo can only be added once');
+const typeFields = z.object({ name: text(80), description: z.string().trim().max(1000).default(''), capacity: z.number().int().min(1).max(20), rate: z.number().int().min(0).max(100000000), currency: z.enum(['PKR', 'USD', 'EUR', 'GBP', 'AED']), isActive: z.boolean().default(true), images: roomImages.optional() }).strict();
 export const typeCreate = z.object({ body: typeFields.extend({ hotel: id }) });
 export const typeUpdate = z.object({ params: idParams, body: typeFields });
 const roomFields = z.object({ number: text(20).toUpperCase(), floor: z.string().trim().max(30).default(''), roomType: id, isActive: z.boolean().default(true) }).strict();

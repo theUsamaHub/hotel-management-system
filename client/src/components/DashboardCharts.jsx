@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 const palette = [
-  'var(--chart-1, #6d6ae8)',
-  'var(--chart-2, #27958c)',
-  'var(--chart-3, #d69b43)',
-  'var(--chart-4, #cd6b8c)',
+  'var(--chart-1, #234e62)',
+  'var(--chart-2, #a08046)',
+  'var(--chart-3, #a66f5f)',
+  'var(--chart-4, #8b7188)',
   'var(--chart-5, #7c91a4)',
 ];
 const compact = (value) =>
@@ -69,7 +69,7 @@ export function TrendChart({ title, description, rows, valueKey, previousKey, fo
         <polyline
           points={points(valueKey)}
           fill="none"
-          stroke="var(--chart-current, #7774ee)"
+          stroke="var(--chart-current, #234e62)"
           strokeWidth="3"
           strokeLinejoin="round"
         />
@@ -79,7 +79,7 @@ export function TrendChart({ title, description, rows, valueKey, previousKey, fo
             cx={x(index)}
             cy={y(row[valueKey])}
             r={active === index ? 6 : 3}
-            fill="var(--chart-current, #7774ee)"
+            fill="var(--chart-current, #234e62)"
             tabIndex="0"
             aria-label={`${row.date}: ${format(row[valueKey])}; previous ${row.previousDate}: ${format(row[previousKey])}`}
             onMouseEnter={() => setActive(index)}

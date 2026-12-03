@@ -181,6 +181,7 @@ test('guest submits one review for a completed stay', async () => {
       stay: 'stay1',
       rating: 4,
       comment: 'Helpful staff',
+      publiclyVisible: false,
     }),
   );
 });

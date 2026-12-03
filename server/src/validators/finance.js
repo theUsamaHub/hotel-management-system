@@ -17,5 +17,5 @@ export const voidCharge = z.object({ params: idParams.extend({ chargeId: id }), 
 export const billConfig = z.object({ params: idParams, body: z.object({ version, taxBps: z.number().int().min(0).max(10000), discount: z.number().int().min(0).max(100000000000), discountReason: z.string().trim().max(300).default('') }).strict().refine((v) => v.discount === 0 || v.discountReason.length > 0, 'Discounts require a reason') });
 export const payment = z.object({ params: idParams, body: z.object({ version, amount: z.number().int().min(1).max(10000000000000), method: z.enum(['cash', 'card', 'bank_transfer']), reference: text(120) }).strict() });
 export const emailInvoice = z.object({ params: idParams, body: z.object({}).strict() });
-export const feedback = z.object({ body: z.object({ stay: id, rating: z.number().int().min(1).max(5), comment: text(2000) }).strict() });
+export const feedback = z.object({ body: z.object({ stay: id, rating: z.number().int().min(1).max(5), comment: text(2000), publiclyVisible: z.boolean().default(false) }).strict() });
 export const feedbackList = z.object({ query: paginationQuery.extend({ hotel: id, rating: z.coerce.number().int().min(1).max(5).optional() }).strict() });

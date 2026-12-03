@@ -7,13 +7,15 @@ import Navbar from '../components/Navbar.jsx';
 import GuestPage from '../pages/public/GuestPage.jsx';
 afterEach(() => {
   localStorage.removeItem('theme');
-  document.documentElement.classList.remove('dark');
+  localStorage.removeItem('luxurystay-theme');
+  document.documentElement.classList.remove('dark', 'theme-transitioning');
+  delete document.documentElement.dataset.theme;
 });
 test('theme selection persists and restores after remount', async () => {
   localStorage.setItem('theme', 'light');
   const first = render(<ThemeToggle />);
   await userEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
-  expect(document.documentElement).toHaveClass('dark');
+  expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   expect(localStorage.getItem('theme')).toBe('dark');
   first.unmount();
   render(<ThemeToggle />);

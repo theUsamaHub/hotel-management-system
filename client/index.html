@@ -1,15 +1,142 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('luxurystay-theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.theme = savedTheme;
+      } catch (e) {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="Plan your stay and manage hotel operations with Luxury Star Hotel." />
-    <link rel="icon" type="image/svg+xml" href="/brand/luxury-star-mark.svg" />
-    <meta name="theme-color" content="#142635" />
+    <meta name="description" content="Luxury Star Hotel, Karachi — elegant rooms, fine dining and unforgettable stays by the sea." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Gilda+Display&family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
     <title>Luxury Star Hotel</title>
+    <style>
+      /* ---------- Splash: drawn emblem, letter reveal, curtain exit ---------- */
+      #splash{--sp-bg:#0a1922;--sp-bg2:#10283a;--sp-ink:#f4ecdc;--sp-gold:#d6b779;--sp-gold-2:#f3dfae;
+        position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;color:var(--sp-ink);pointer-events:all}
+      html[data-theme="light"] #splash{--sp-bg:#f6f1e7;--sp-bg2:#fffdf8;--sp-ink:#14293a;--sp-gold:#9a7434;--sp-gold-2:#c79c55}
+
+      /* two curtain halves carry the background so they can part on exit */
+      #splash .sp-half{position:absolute;left:0;right:0;height:50.5%;
+        background:radial-gradient(140% 110% at 50% 100%,var(--sp-bg2) 0%,var(--sp-bg) 70%);
+        transition:transform 1.05s cubic-bezier(.76,0,.24,1)}
+      #splash .sp-half.top{top:0}
+      #splash .sp-half.bot{bottom:0;background:radial-gradient(140% 110% at 50% 0%,var(--sp-bg2) 0%,var(--sp-bg) 70%)}
+      /* gold seam where the curtains meet */
+      #splash .sp-half.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+        background:linear-gradient(90deg,transparent,var(--sp-gold) 50%,transparent);opacity:0;transition:opacity .3s}
+      /* fine film grain so the background isn't a flat digital gradient */
+      #splash .sp-grain{position:absolute;inset:-50%;opacity:.07;pointer-events:none;mix-blend-mode:overlay;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        animation:sp-grain .9s steps(4) infinite}
+
+      #splash .sp-stage{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+        transition:opacity .45s ease,transform .9s cubic-bezier(.76,0,.24,1)}
+
+      /* emblem: arch + star drawn stroke by stroke */
+      #splash .sp-emblem{width:112px;height:112px;overflow:visible}
+      #splash .sp-emblem .d{fill:none;stroke:var(--sp-gold);stroke-linecap:round;stroke-linejoin:round;
+        stroke-dasharray:1;stroke-dashoffset:1;animation:sp-draw 1.3s cubic-bezier(.65,0,.35,1) forwards}
+      #splash .sp-emblem .frame{stroke-width:.7;opacity:.55;animation-duration:1.6s}
+      #splash .sp-emblem .arch{stroke-width:1.8;animation-delay:.25s}
+      #splash .sp-emblem .arch2{stroke-width:1;opacity:.65;animation-delay:.45s}
+      #splash .sp-emblem .base{stroke-width:1.6;animation-delay:.6s;animation-duration:.8s}
+      #splash .sp-emblem .star{stroke-width:1;animation-delay:.75s;animation-duration:.9s;
+        animation-name:sp-draw,sp-fill;animation-duration:.9s,.6s;animation-delay:.75s,1.45s;animation-fill-mode:forwards,forwards}
+      #splash .sp-emblem .spark{fill:var(--sp-gold-2);opacity:0;transform-origin:center;transform-box:fill-box;
+        animation:sp-twinkle 1.6s 1.6s ease-in-out infinite}
+
+      /* wordmark: each letter rises out of a mask */
+      #splash .sp-word{margin-top:30px;display:flex;justify-content:center;overflow:hidden;padding:.08em .2em;
+        font-family:"Gilda Display","Playfair Display",Georgia,serif;font-weight:400;
+        font-size:clamp(30px,5.4vw,58px);letter-spacing:.2em;line-height:1.05;text-transform:uppercase;
+        margin-right:-.2em}
+      #splash .sp-word span{display:inline-block;transform:translateY(110%);
+        animation:sp-letter 1s cubic-bezier(.2,.75,.15,1) forwards;animation-delay:calc(.9s + var(--i) * 55ms)}
+      #splash .sp-word .gap{width:.45em}
+      /* one slow gold light sweep across the name */
+      #splash .sp-word-wrap{position:relative}
+      #splash .sp-word-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;
+        background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--sp-gold-2) 55%,transparent) 50%,transparent 65%);
+        mix-blend-mode:soft-light;transform:translateX(-120%);animation:sp-sweep 1.6s 1.9s ease-in-out forwards}
+
+      /* hairline rule with a diamond, and the subtitle */
+      #splash .sp-rule{display:flex;align-items:center;gap:14px;margin-top:22px;color:var(--sp-gold)}
+      #splash .sp-rule i{display:block;height:1px;width:clamp(56px,12vw,120px);background:currentColor;
+        transform:scaleX(0);animation:sp-line 1s 1.5s cubic-bezier(.65,0,.35,1) forwards}
+      #splash .sp-rule i:first-child{transform-origin:right;background:linear-gradient(90deg,transparent,currentColor)}
+      #splash .sp-rule i:last-child{transform-origin:left;background:linear-gradient(90deg,currentColor,transparent)}
+      #splash .sp-rule b{width:5px;height:5px;border:1px solid currentColor;transform:rotate(45deg) scale(0);
+        animation:sp-pop .5s 1.45s cubic-bezier(.3,1.6,.5,1) forwards}
+      #splash .sp-sub{margin-top:16px;font-family:Manrope,system-ui,sans-serif;font-size:11px;font-weight:500;
+        letter-spacing:.62em;margin-right:-.62em;text-transform:uppercase;color:var(--sp-gold);
+        opacity:0;animation:sp-fade 1s 1.75s ease forwards}
+
+      /* loading line pinned to the bottom edge */
+      #splash .sp-progress{position:absolute;left:50%;bottom:42px;width:min(220px,50vw);height:1px;transform:translateX(-50%);
+        background:color-mix(in srgb,var(--sp-gold) 22%,transparent);overflow:hidden;opacity:0;animation:sp-fade .6s .4s forwards;
+        transition:opacity .3s}
+      #splash .sp-progress i{position:absolute;inset:0;background:var(--sp-gold);transform-origin:left;transform:scaleX(0);
+        animation:sp-progress 2.4s .4s cubic-bezier(.45,.05,.2,1) forwards}
+
+      /* exit: content lifts away, curtains part along the gold seam */
+      #splash.splash-hide{pointer-events:none}
+      #splash.splash-hide .sp-stage{opacity:0;transform:translateY(-18px) scale(.98)}
+      #splash.splash-hide .sp-progress{animation:none;opacity:0}
+      #splash.splash-hide .sp-half.top::after{opacity:.9}
+      #splash.splash-hide .sp-half.top{transform:translateY(-101%);transition-delay:.3s}
+      #splash.splash-hide .sp-half.bot{transform:translateY(101%);transition-delay:.3s}
+      #splash.splash-hide .sp-grain{opacity:0;transition:opacity .4s}
+
+      @keyframes sp-draw{to{stroke-dashoffset:0}}
+      @keyframes sp-fill{to{fill:var(--sp-gold)}}
+      @keyframes sp-twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+      @keyframes sp-letter{to{transform:none}}
+      @keyframes sp-sweep{to{transform:translateX(120%)}}
+      @keyframes sp-line{to{transform:scaleX(1)}}
+      @keyframes sp-pop{to{transform:rotate(45deg) scale(1)}}
+      @keyframes sp-fade{to{opacity:1}}
+      @keyframes sp-progress{0%{transform:scaleX(0)}60%{transform:scaleX(.72)}100%{transform:scaleX(1)}}
+      @keyframes sp-grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
+
+      @media (prefers-reduced-motion:reduce){
+        #splash *,#splash *::before,#splash *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+        #splash .sp-half{transition:none}
+        #splash{transition:opacity .4s}
+        #splash.splash-hide{opacity:0}
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading Luxury Star Hotel">
+      <div class="sp-half top"></div>
+      <div class="sp-half bot"></div>
+      <div class="sp-grain"></div>
+      <div class="sp-stage" aria-hidden="true">
+        <svg class="sp-emblem" viewBox="0 0 96 96">
+          <circle class="d frame" cx="48" cy="48" r="46" pathLength="1" transform="rotate(-90 48 48)" />
+          <path class="d arch" pathLength="1" d="M31 71V48a17 17 0 0 1 34 0v23" />
+          <path class="d arch2" pathLength="1" d="M39 71V50a9 9 0 0 1 18 0v21" />
+          <path class="d base" pathLength="1" d="M23 71.5h50" />
+          <path class="d star" pathLength="1" d="M48 15l2.9 8.6 8.6 2.9-8.6 2.9L48 38l-2.9-8.6-8.6-2.9 8.6-2.9z" />
+          <circle class="spark" cx="66" cy="21" r="1.4" />
+          <circle class="spark" cx="30" cy="25" r="1" style="animation-delay:2.1s" />
+        </svg>
+        <div class="sp-word-wrap">
+          <div class="sp-word">
+            <span style="--i:0">L</span><span style="--i:1">u</span><span style="--i:2">x</span><span style="--i:3">u</span><span style="--i:4">r</span><span style="--i:5">y</span><span class="gap"></span><span style="--i:6">S</span><span style="--i:7">t</span><span style="--i:8">a</span><span style="--i:9">r</span>
+          </div>
+        </div>
+        <div class="sp-rule"><i></i><b></b><i></i></div>
+        <div class="sp-sub">Hotel &middot; Karachi</div>
+      </div>
+      <div class="sp-progress"><i></i></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

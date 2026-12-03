@@ -72,19 +72,21 @@ test('global settings apply only to hotels without overrides; old bookings retai
 });
 
 test('saved check-in hour is enforced and checkout overdue nights use the saved hour', async () => {
-  const f = await fixture();
-  await save(f, { checkInHour: 15, checkOutHour: 11 });
-  const created = await f.admin.agent.post('/api/hms/reservations').send({ ...f.data, checkIn: date(0), checkOut: date(2) });
-  const booking = created.body.reservation;
-  expect((await f.admin.agent.post(`/api/hms/reservations/${booking._id}/confirm`).send({ version: 0 })).status).toBe(200);
   const RealDate = Date;
-  const today = date(0);
   // Freeze wall time only; MongoDB and networking retain real timers.
   const freeze = (iso) => { global.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [iso])); } static now() { return RealDate.parse(iso); } }; };
   try {
+    freeze(`${date(0)}T14:00:00Z`);
+    const f = await fixture();
+    await save(f, { checkInHour: 15, checkOutHour: 11 });
+    const today = date(0);
+    const created = await f.admin.agent.post('/api/hms/reservations').send({ ...f.data, checkIn: today, checkOut: date(2) });
+    const booking = created.body.reservation;
+    expect((await f.admin.agent.post(`/api/hms/reservations/${booking._id}/confirm`).send({ version: 0 })).status).toBe(200);
     freeze(`${today}T14:00:00Z`);
     expect((await f.admin.agent.post(`/api/hms/reservations/${booking._id}/check-in`).send({ version: 1, guestVerified: true, verificationNote: 'Verified', keys: ['101-A'] })).status).toBe(409);
     freeze(`${today}T15:00:00Z`);
+    expect((await f.admin.agent.post('/api/auth/refresh')).status).toBe(200);
     expect((await f.admin.agent.post(`/api/hms/reservations/${booking._id}/check-in`).send({ version: 1, guestVerified: true, verificationNote: 'Verified', keys: ['101-A'] })).status).toBe(201);
     const due = { ...booking, checkOut: today };
     freeze(`${date(1)}T10:59:00Z`);

@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../api/auth.api.js';
 
@@ -8,6 +8,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const queryClient = useQueryClient();
+  const userRef = useRef(null);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
   useEffect(() => {
     let active = true;
     queryClient
@@ -22,8 +26,11 @@ export function AuthProvider({ children }) {
         if (active) setLoading(false);
       });
     const expire = () => {
+      // Anonymous visitors also trigger this (their /auth/me → refresh fails).
+      // Clearing then would orphan in-flight public website queries, so only
+      // wipe the cache when a signed-in session actually expired.
+      if (userRef.current) queryClient.clear();
       setUser(null);
-      queryClient.clear();
     };
     window.addEventListener('auth:expired', expire);
     return () => {
@@ -47,6 +54,7 @@ export function AuthProvider({ children }) {
       value={{
         user,
         loading,
+        isAuthed: Boolean(user),
         login: (values) => authenticate('login', values),
         register: (values) => authenticate('register', values),
         logout,
@@ -63,4 +71,10 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  return context;
 }

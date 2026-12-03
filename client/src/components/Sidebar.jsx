@@ -12,6 +12,7 @@ import {
   Images,
   History,
   Building2,
+  Globe,
 } from 'lucide-react';
 import useAuth from '../hooks/useAuth.js';
 import toast from 'react-hot-toast';
@@ -40,6 +41,7 @@ export default function Sidebar() {
     ...(admin
       ? [
           ['users', 'Team members', Users],
+          ['website', 'Website content', Globe],
           ['activity', 'Activity log', History],
         ]
       : []),

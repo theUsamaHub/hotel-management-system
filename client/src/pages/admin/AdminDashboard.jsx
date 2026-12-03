@@ -87,16 +87,29 @@ export default function AdminDashboard() {
   const money = (value) => formatMoney(value, currency);
   return (
     <div className="analytics-dashboard">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">Luxury Star Hotel / Performance overview</p>
-          <h1>Hotel dashboard</h1>
-          <p>Your properties, performance and priorities in one place.</p>
+      <section className="ws-hero ws-rise" style={{ gridTemplateColumns: '1fr auto', marginBottom: 18 }}>
+        <div className="ws-hero-copy">
+          <p className="eyebrow">Luxury Star Hotel · Performance overview</p>
+          <h1>
+            Hotel <em>dashboard.</em>
+          </h1>
+          <p>
+            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} — your properties,
+            performance and priorities in one place.
+          </p>
+          <div className="ws-hero-actions">
+            <Link className="button" to="/admin/operations">
+              Hotel operations <ArrowUpRight size={17} />
+            </Link>
+            <Link className="button secondary" to="/admin/operations?tab=reports">
+              Reports & forecast
+            </Link>
+            <Link className="button secondary" to="/admin/website">
+              Website content
+            </Link>
+          </div>
         </div>
-        <Link className="button" to="/admin/operations">
-          Hotel operations <ArrowUpRight size={17} />
-        </Link>
-      </div>
+      </section>
       <section className="card analytics-filters" aria-label="Dashboard filters">
         <div className="filter-intro">
           <span className="filter-symbol">

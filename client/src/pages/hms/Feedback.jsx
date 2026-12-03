@@ -5,7 +5,7 @@ import Pagination from '../../components/Pagination.jsx';
 import { all, get, Field, QueryContent, useSave } from './shared.jsx';
 
 function FeedbackForm({ hotel }) {
-  const [form, setForm] = useState({ stay: '', rating: '5', comment: '' });
+  const [form, setForm] = useState({ stay: '', rating: '5', comment: '', publiclyVisible: false });
   const stays = useQuery({
     queryKey: ['hms', 'reviewable-stays', hotel],
     queryFn: async () => {
@@ -19,7 +19,7 @@ function FeedbackForm({ hotel }) {
   });
   const save = useSave(
     () => api.post('/hms/feedback', { ...form, rating: Number(form.rating) }),
-    () => setForm({ stay: '', rating: '5', comment: '' }),
+    () => setForm({ stay: '', rating: '5', comment: '', publiclyVisible: false }),
   );
   const change = (name, value) => setForm({ ...form, [name]: value });
   return (
@@ -62,6 +62,14 @@ function FeedbackForm({ hotel }) {
                   change={change}
                   maxLength={2000}
                 />
+                <label className="hms-field" style={{ display: 'flex', alignItems: 'center', gap: '.6rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={form.publiclyVisible}
+                    onChange={(event) => change('publiclyVisible', event.target.checked)}
+                  />
+                  I agree to share this review and my first name on the public website.
+                </label>
               </fieldset>
               <button className="button" disabled={save.isPending}>
                 Submit feedback

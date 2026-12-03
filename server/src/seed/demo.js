@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import { env } from '../config/env.js';
 import { seedHotelDemo, demoEmails } from './hotel-demo.js';
+import { seedSiteContent } from './site-content.js';
 const accessFile = new URL('../../demo-access.json', import.meta.url);
 try {
   if (env.NODE_ENV === 'production' || env.MAIL_MODE !== 'file') throw new Error('Demo seeding requires non-production mode and MAIL_MODE=file');
@@ -21,7 +22,9 @@ try {
   if (!topology.setName && topology.msg !== 'isdbgrid') throw new Error('Demo seeding requires a replica set');
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
   const result = await seedHotelDemo(access.password);
-  console.log(result.skipped ? 'Completed demo already exists; no records changed.' : 'Demo ready: 1 hotel, 6 role accounts, 3 room types, 9 rooms, bookings, stays, services, invoice, work queues, feedback and audit history.');
+  const content = await seedSiteContent();
+  console.log(result.skipped ? 'Completed hotel demo already exists; hotel records were unchanged.' : 'Demo ready: 1 hotel, 6 role accounts, 3 room types, 9 rooms, bookings, stays, services, invoice, work queues, feedback and audit history.');
+  console.log(`Website sample content ready (${content.inserted} new entries; existing edits preserved).`);
   console.log('Credentials are saved locally in ignored server/demo-access.json. No credentials were printed.');
 } catch {
   console.error('Demo seed stopped. Requires non-production mode, MAIL_MODE=file and a reachable replica set. Inspect demo_seed_runs for an incomplete run; existing data is never deleted.');

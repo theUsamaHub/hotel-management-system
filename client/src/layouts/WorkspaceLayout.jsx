@@ -1,8 +1,9 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import '../workspace-glass.css';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import Loader from '../components/Loader.jsx';
-import { LogOut } from 'lucide-react';
+import { Globe, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { errorMessage } from '../api/axios.js';
 import Sidebar from '../components/Sidebar.jsx';
@@ -63,6 +64,10 @@ export default function WorkspaceLayout() {
             {roleLabel} <span className="muted">/ {pageLabel}</span>
           </span>
           <div>
+            <Link to="/" className="ws-topbar-link">
+              <Globe size={14} aria-hidden="true" /> Website
+            </Link>
+            <ThemeToggle className="ws-theme" />
             <span className="connection-label">{user.name}</span>
             <span className="avatar">{user.name.slice(0, 1)}</span>
             <button

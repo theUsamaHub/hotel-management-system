@@ -4,6 +4,8 @@ import { api } from '../../api/axios.js';
 import Pagination from '../../components/Pagination.jsx';
 import ErrorState from '../../components/ErrorState.jsx';
 import { all, get, money, useSave, Field, History, QueryContent } from './shared.jsx';
+import RoomPhotosEditor from '../../components/RoomPhotosEditor.jsx';
+import { photoUrl } from '../../components/site/media.js';
 
 export default function Inventory({ hotel, types = false, role }) {
   const resource = types ? 'room-types' : 'rooms';
@@ -62,6 +64,7 @@ export default function Inventory({ hotel, types = false, role }) {
             price: row ? row.rate / 100 : '',
             currency: row?.currency || 'PKR',
             isActive: String(row?.isActive ?? true),
+            images: row?.images || [],
           }
         : {
             number: row?.number || '',
@@ -136,6 +139,12 @@ export default function Inventory({ hotel, types = false, role }) {
                     value={form.currency}
                     change={change}
                     options={['PKR', 'USD', 'EUR', 'GBP', 'AED'].map((v) => [v, v])}
+                  />
+                  <RoomPhotosEditor
+                    value={form.images}
+                    onChange={(images) => change('images', images)}
+                    canUpload={role === 'admin'}
+                    disabled={save.isPending}
                   />
                 </>
               ) : (
@@ -292,7 +301,25 @@ export default function Inventory({ hotel, types = false, role }) {
                             : transitions;
                       return (
                         <tr key={row._id}>
-                          <td>{types ? row.name : row.number}</td>
+                          <td>
+                            {types ? (
+                              <span className="rp-cell">
+                                {row.images?.[0] ? (
+                                  <img src={photoUrl(row.images[0], { staff: true })} alt="" loading="lazy" />
+                                ) : (
+                                  <span className="rp-cell-empty" aria-hidden="true" />
+                                )}
+                                <span>
+                                  {row.name}
+                                  <small className="muted">
+                                    {row.images?.length || 0} photo{row.images?.length === 1 ? '' : 's'}
+                                  </small>
+                                </span>
+                              </span>
+                            ) : (
+                              row.number
+                            )}
+                          </td>
                           <td>
                             {types
                               ? row.capacity
