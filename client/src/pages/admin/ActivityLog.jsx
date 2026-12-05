@@ -4,6 +4,7 @@ import { accountApi } from '../../api/account.api.js';
 import Loader from '../../components/Loader.jsx';
 import ErrorState from '../../components/ErrorState.jsx';
 import Pagination from '../../components/Pagination.jsx';
+import { activityLabel } from './activityLabels.js';
 
 export default function ActivityLog() {
   const [page, setPage] = useState(1);
@@ -77,7 +78,9 @@ export default function ActivityLog() {
           >
             <option value="">All activity</option>
             {(query.data?.actions || []).map((item) => (
-              <option key={item}>{item}</option>
+              <option key={item} value={item}>
+                {activityLabel(item)}
+              </option>
             ))}
           </select>
         </div>
@@ -117,7 +120,10 @@ export default function ActivityLog() {
                           <small className="audit-id">Current role (legacy event)</small>
                         )}
                       </td>
-                      <td>{event.action}</td>
+                      <td>
+                        {activityLabel(event.action)}
+                        <small className="audit-id">{event.action}</small>
+                      </td>
                       <td className="audit-target">{event.target}</td>
                       <td>
                         <details>

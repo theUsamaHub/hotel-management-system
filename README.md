@@ -5,8 +5,8 @@ Hotel management built on the Forma MERN starter. Start with the [HMS module sta
 [Stay operations](docs/HMS-STAYS-OPERATIONS.md) add check-in/out, keys, cleaning tasks and maintenance. [Billing and guest services](docs/HMS-BILLING-SERVICES.md) add itemized accounts, payments, invoices, services and feedback. Open **Hotel operations** or **Book a stay** after signing in.
 
 A complete React + Express + Node.js + MongoDB workspace with cookie-based JWT
-authentication, admin/user access controls, category CRUD, user administration,
-responsive dark mode, shared media uploads, and isolated automated tests.
+authentication, role-based access for admins, hotel staff and guests, a full
+activity log, responsive dark mode, room photo uploads, and isolated automated tests.
 
 **New to full-stack development? Start with the [Beginner setup and file guide](docs/BEGINNER-GUIDE.md).**
 It explains every setting, JWT secret generation, frontend/backend setup, and what each source file does.
@@ -233,8 +233,9 @@ Follow the [complete deployment guide](docs/DEPLOYMENT-GUIDE.md) for step-by-ste
 
 ## Media uploads
 
-Admins can upload images, videos and documents through **Media library**. All
-signed-in users can preview/download shared files, including on their dashboards.
+Managers and admins upload room photos from the room type editor (**Hotel operations → Inventory**).
+The admin workspace no longer has separate Categories, Media library or Team members pages;
+staff accounts are managed under **Hotel staff**.
 Files are stored in the ignored `server/uploads/` folder; metadata is stored in
 MongoDB. The limit is one file up to 25 MiB per upload. See the
 [media guide](docs/media-storage.md) for formats, API examples, deployment notes,

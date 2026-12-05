@@ -9,7 +9,6 @@ import {
   UserRound,
   ArrowUpRight,
   LogOut,
-  Images,
   History,
   Building2,
   Globe,
@@ -36,11 +35,9 @@ export default function Sidebar() {
           ['billing', 'My invoices', FolderOpen],
           ['feedback', 'My feedback', UserRound],
         ]
-      : [['categories', 'Categories', FolderOpen]]),
-    ...(user.role !== 'user' ? [['media', 'Media library', Images]] : []),
+      : []),
     ...(admin
       ? [
-          ['users', 'Team members', Users],
           ['website', 'Website content', Globe],
           ['activity', 'Activity log', History],
         ]

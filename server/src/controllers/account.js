@@ -42,6 +42,7 @@ export async function forgotPassword(req, res) {
     $or: [{ resetSentAt: { $exists: false } }, { resetSentAt: { $lte: cutoff() } }] },
   { $set: { resetHash: hashToken(token), resetExpires: expires, resetSentAt: new Date() } });
   if (user) {
+    await audit({ ...req, user }, 'account.password_reset_requested', user._id);
     try {
       await queueEmail(user.email, 'Reset your password',
         `Reset your password using this link (valid for 30 minutes):\n${link('reset-password', token)}\nIf you did not request this, ignore this email.`, expires);

@@ -63,7 +63,7 @@ export async function seedHotelDemo(password) {
       }
     }
     const services = [];
-    for (const [name, unitPrice, description] of [['Breakfast tray', 180000, 'Demo breakfast service, per person.'], ['Laundry bag', 90000, 'Demo laundry collection, per bag.'], ['Airport transfer', 450000, 'Demo transfer request, per vehicle.']]) {
+    for (const [name, unitPrice, description] of [['Breakfast tray', 180000, 'Demo breakfast service, per person.'], ['Laundry bag', 90000, 'Demo laundry collection, per bag.'], ['Airport transfer', 450000, 'Demo transfer request, per vehicle.'], ['Room service', 250000, 'Demo in-room dining order, per tray.'], ['Wake-up call', 0, 'Demo wake-up call at a requested time; free of charge.']]) {
       services.push((await invoke(finance.saveService, manager, { hotel: hotel._id, name, unitPrice, currency: 'PKR', description, isActive: true })).service);
     }
     const { guest: profile } = await invoke(rooms.saveGuest, guest, { hotel: hotel._id, name: guest.name, email: guest.email, phone: '0000000000', preferences: 'Demo guest profile; quiet room preferred.' });

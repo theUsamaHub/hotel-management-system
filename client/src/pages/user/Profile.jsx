@@ -150,6 +150,96 @@ function ProfilePhoto({ user, updateUser }) {
   );
 }
 
+function PrivacySection({ user, onDeleted }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const guest = user.role === 'user';
+  const download = async () => {
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const blob = await accountApi.exportData();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `luxurystay-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setMessage('Your data file has been downloaded');
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async (event) => {
+    event.preventDefault();
+    const { currentPassword } = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      await accountApi.deleteAccount({ currentPassword });
+      onDeleted();
+    } catch (err) {
+      setError(errorMessage(err));
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card account-section">
+      <h2>Your data and privacy</h2>
+      <p>
+        Download a copy of everything the hotel holds about you: your account, guest profiles,
+        reservations, stays, service requests, invoices, feedback, notifications and activity.
+      </p>
+      <div className="account-actions">
+        <button className="button secondary" disabled={busy} onClick={download}>
+          Download my data
+        </button>
+      </div>
+      {guest && (
+        <form onSubmit={remove}>
+          <h3>Delete my account</h3>
+          <p>
+            This permanently removes your account and signs you out. Your name, email and phone are
+            removed from past bookings; invoices and payments are kept without your contact details
+            where the law requires the hotel to keep accounting records. Cancel any upcoming
+            reservations first.
+          </p>
+          <div className="field">
+            <label htmlFor="delete-account-password">Current password</label>
+            <input
+              id="delete-account-password"
+              name="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              maxLength={72}
+              required
+            />
+          </div>
+          <div className="field">
+            <label>
+              <input type="checkbox" required /> I understand this cannot be undone
+            </label>
+          </div>
+          <button className="button danger" disabled={busy}>
+            {busy ? 'Deleting…' : 'Delete my account'}
+          </button>
+        </form>
+      )}
+      {message && <p role="status">{message}</p>}
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default function Profile() {
   const { user, updateUser, clearSession } = useAuth();
   const navigate = useNavigate();
@@ -190,7 +280,7 @@ export default function Profile() {
         <div>
           <p className="eyebrow">Your account</p>
           <h1>Account settings</h1>
-          <p>Manage your profile, email, password, and signed-in devices.</p>
+          <p>Manage your profile, email, password, signed-in devices and your data.</p>
         </div>
       </div>
       <section className="card account-section">
@@ -329,6 +419,13 @@ export default function Profile() {
           </ul>
         )}
       </section>
+      <PrivacySection
+        user={user}
+        onDeleted={() => {
+          clearSession();
+          navigate('/', { replace: true });
+        }}
+      />
     </>
   );
 }

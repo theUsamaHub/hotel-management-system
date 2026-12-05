@@ -237,3 +237,31 @@ test('activity log filters admin events and renders returned records', async () 
   await waitFor(() => expect(selected).toBe('category.delete'));
   expect(within(screen.getByRole('table')).getByText('category.delete')).toBeVisible();
 });
+
+test('guests can delete their account after confirming their password', async () => {
+  let body;
+  server.use(
+    http.get('*/api/account/sessions', () => HttpResponse.json({ sessions: [] })),
+    http.delete('*/api/account', async ({ request }) => {
+      body = await request.json();
+      return HttpResponse.json({ success: true, message: 'Your account has been deleted' });
+    }),
+  );
+  const auth = renderAccount(<Profile />, '/user/profile', { user: account });
+  const section = screen.getByRole('heading', { name: 'Your data and privacy' }).closest('section');
+  expect(within(section).getByRole('button', { name: 'Download my data' })).toBeInTheDocument();
+  await userEvent.type(within(section).getByLabelText('Current password'), 'Password123!');
+  await userEvent.click(within(section).getByRole('checkbox'));
+  await userEvent.click(within(section).getByRole('button', { name: 'Delete my account' }));
+  await waitFor(() => expect(auth.clearSession).toHaveBeenCalled());
+  expect(body).toEqual({ currentPassword: 'Password123!' });
+  expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+});
+
+test('staff can download their data but cannot delete their own account', async () => {
+  server.use(http.get('*/api/account/sessions', () => HttpResponse.json({ sessions: [] })));
+  renderAccount(<Profile />, '/user/profile', { user: { ...account, role: 'manager' } });
+  const section = screen.getByRole('heading', { name: 'Your data and privacy' }).closest('section');
+  expect(within(section).getByRole('button', { name: 'Download my data' })).toBeInTheDocument();
+  expect(within(section).queryByRole('button', { name: 'Delete my account' })).toBeNull();
+});

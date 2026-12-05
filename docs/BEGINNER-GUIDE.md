@@ -329,12 +329,11 @@ from **Team members**; a frontend-only role change cannot bypass backend checks.
 Try these steps:
 
 1. Sign in as admin. You should reach `/admin/dashboard`.
-2. Open **Categories**, add a category, edit it, and try searching for it.
-3. Open **Media library**, select an image, MP4/WebM video, or supported document,
-   then choose **Upload file**. The limit is one file up to 25 MiB.
+2. Open **Hotels & branches**, **Hotel staff** and **Hotel operations** to manage the hotel.
+3. Open **Activity log** to see every recorded action, including sign-ins and sign-outs.
 4. Sign out and sign in as `user1@example.com`. You should reach `/user/dashboard`.
-5. View categories and shared media. Users can download files but cannot manage them.
-6. Open **My profile** to see the signed-in user's information.
+5. Open **Book a stay** to search rooms and make a reservation.
+6. Open **Account settings** to see the signed-in user's information.
 
 Uploads go to `server/uploads/`; MongoDB stores their names, type, size, owner and
 storage key. The folder is created on first upload and is excluded from Git.

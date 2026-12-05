@@ -6,6 +6,7 @@ import validate from '../middleware/validate.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import ApiError from '../utils/ApiError.js';
 import * as controller from '../controllers/account.js';
+import { exportData, deleteAccount } from '../controllers/privacy.js';
 import * as schema from '../validators/account.js';
 
 const router = Router();
@@ -28,4 +29,6 @@ router.post('/avatar', sensitive, (req, res, next) => parseAvatar(req, res, (err
 }), asyncHandler(controller.uploadAvatar));
 router.get('/avatar', asyncHandler(controller.getAvatar));
 router.delete('/avatar', asyncHandler(controller.deleteAvatar));
+router.get('/export', sensitive, asyncHandler(exportData));
+router.delete('/', sensitive, validate(schema.deleteAccountSchema), asyncHandler(deleteAccount));
 export default router;

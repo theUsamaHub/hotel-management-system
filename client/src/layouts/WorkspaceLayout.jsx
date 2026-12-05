@@ -35,9 +35,6 @@ export default function WorkspaceLayout() {
       feedback: 'My feedback',
       hotels: 'Hotels & branches',
       staff: 'Hotel staff',
-      categories: 'Categories',
-      media: 'Media library',
-      users: 'Team members',
       activity: 'Activity log',
       profile: 'Account settings',
     }[pathname.split('/')[2]] || roleLabel;

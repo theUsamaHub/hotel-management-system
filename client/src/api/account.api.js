@@ -21,4 +21,6 @@ export const accountApi = {
   },
   deleteAvatar: async () => (await api.delete('/account/avatar')).data.user,
   audit: async (params) => (await api.get('/audit', { params })).data,
+  exportData: async () => (await api.get('/account/export', { responseType: 'blob' })).data,
+  deleteAccount: async (values) => (await api.delete('/account', { data: values })).data,
 };

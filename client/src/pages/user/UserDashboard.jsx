@@ -498,9 +498,6 @@ function StaffDashboard() {
               Hotel staff
             </Link>
           )}
-          <Link className="button secondary" to="/user/media">
-            Shared media
-          </Link>
           <Link className="button secondary" to="/user/profile">
             Account settings
           </Link>

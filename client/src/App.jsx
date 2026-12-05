@@ -29,15 +29,10 @@ import NotFound from './pages/NotFound.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
 import UserLayout from './layouts/UserLayout.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
-import ManageCategories from './pages/admin/ManageCategories.jsx';
-import ManageUsers from './pages/admin/ManageUsers.jsx';
-import ManageMedia from './pages/admin/ManageMedia.jsx';
 import HotelManagement from './pages/admin/HotelManagement.jsx';
 import ActivityLog from './pages/admin/ActivityLog.jsx';
 import ManageWebsite from './pages/admin/ManageWebsite.jsx';
 import UserDashboard from './pages/user/UserDashboard.jsx';
-import BrowseCategories from './pages/user/BrowseCategories.jsx';
-import BrowseMedia from './pages/user/BrowseMedia.jsx';
 import Profile from './pages/user/Profile.jsx';
 import HmsOperations from './pages/hms/HmsOperations.jsx';
 
@@ -88,9 +83,6 @@ export default function App() {
           <Route path="hotels" element={<HotelManagement key="hotels" />} />
           <Route path="staff" element={<HotelManagement key="staff" staff />} />
           <Route path="operations" element={<HmsOperations />} />
-          <Route path="users" element={<ManageUsers />} />
-          <Route path="categories" element={<ManageCategories />} />
-          <Route path="media" element={<ManageMedia />} />
           <Route path="activity" element={<ActivityLog />} />
           <Route path="website" element={<ManageWebsite />} />
           <Route path="profile" element={<Profile />} />
@@ -112,9 +104,7 @@ export default function App() {
           <Route element={<RoleRoute role="manager" />}>
             <Route path="staff" element={<HotelManagement key="staff" staff />} />
           </Route>
-          <Route path="categories" element={<BrowseCategories />} />
           <Route path="profile" element={<Profile />} />
-          <Route path="media" element={<BrowseMedia />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 

@@ -10,6 +10,7 @@ export const resetSchema = z.object({ body: z.object({ token, password }).strict
 export const verifySchema = z.object({ body: z.object({ token }).strict() });
 export const passwordSchema = z.object({ body: z.object({ currentPassword, password }).strict() });
 export const emailSchema = z.object({ body: z.object({ currentPassword, email }).strict() });
+export const deleteAccountSchema = z.object({ body: z.object({ currentPassword }).strict() });
 export const profileSchema = z.object({ body: z.object({ name: z.string().trim().min(2).max(80) }).strict() });
 export const sessionSchema = z.object({ params: idParams });
 export const auditSchema = z.object({ query: paginationQuery.extend({

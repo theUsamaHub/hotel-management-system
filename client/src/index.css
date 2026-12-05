@@ -436,8 +436,10 @@ html[data-theme='light'] body {
   background: radial-gradient(1200px 620px at 82% -8%, rgba(232,184,74,.16), transparent 60%), linear-gradient(180deg, #fcfaf5, #f7f2e8);
   color: var(--text);
 }
-html[data-theme='light'] a { color: var(--gold-800); }
-html[data-theme='light'] a:hover { color: var(--gold-700); }
+/* The public website (.vh) and sign-in pages (.va) style their own links and fields; keep these
+   workspace defaults from overriding it, e.g. over the dark hero photo. */
+html[data-theme='light'] a:not(.vh *, .va *) { color: var(--gold-800); }
+html[data-theme='light'] a:not(.vh *, .va *):hover { color: var(--gold-700); }
 html[data-theme='light'] .title { color: var(--gold-900); }
 html[data-theme='light'] .eyebrow { color: var(--gold-800); }
 html[data-theme='light'] .subtitle { color: #605848; }
@@ -543,14 +545,14 @@ html[data-theme='light'].theme-transitioning::after { animation-name: theme-fall
 }
 
 /* Forms + messages */
-html[data-theme='light'] input,
-html[data-theme='light'] select,
-html[data-theme='light'] textarea { background: #fff; color: var(--text); border-color: rgba(122,94,18,.24); }
-html[data-theme='light'] input::placeholder,
-html[data-theme='light'] textarea::placeholder { color: #a49a89; }
-html[data-theme='light'] input:focus,
-html[data-theme='light'] select:focus,
-html[data-theme='light'] textarea:focus { border-color: var(--gold-600); box-shadow: 0 0 0 3px rgba(166,121,23,.14); }
+html[data-theme='light'] input:not(.vh *, .va *),
+html[data-theme='light'] select:not(.vh *, .va *),
+html[data-theme='light'] textarea:not(.vh *, .va *) { background: #fff; color: var(--text); border-color: rgba(122,94,18,.24); }
+html[data-theme='light'] input:not(.vh *, .va *)::placeholder,
+html[data-theme='light'] textarea:not(.vh *, .va *)::placeholder { color: #a49a89; }
+html[data-theme='light'] input:not(.vh *, .va *):focus,
+html[data-theme='light'] select:not(.vh *, .va *):focus,
+html[data-theme='light'] textarea:not(.vh *, .va *):focus { border-color: var(--gold-600); box-shadow: 0 0 0 3px rgba(166,121,23,.14); }
 html[data-theme='light'] .alert.info { color: var(--gold-900); background: #fff8e8; border-color: rgba(166,121,23,.24); }
 html[data-theme='light'] .alert.error { color: #8a2d24; background: #fff1ee; border-color: #f0c4bd; }
 html[data-theme='light'] .alert.success { color: #705426; background: #fbf5e8; border-color: #dfc78f; }

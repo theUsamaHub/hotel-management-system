@@ -28,6 +28,8 @@ export async function register(req, res) {
 export async function login(req, res) {
   const user = await User.findOne({ email: req.body.email }).select('+password +authVersion');
   if (!user || !user.isActive || !(await user.comparePassword(req.body.password))) {
+    // Record failed attempts on real accounts so admins can spot misuse; unknown emails have no actor.
+    if (user) await audit({ ...req, user }, user.isActive ? 'auth.login_failed' : 'auth.login_blocked', user._id);
     throw new ApiError(401, 'Invalid email or password');
   }
   await startSession(user, req, res);
